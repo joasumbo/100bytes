@@ -685,6 +685,17 @@ app.get("/tendencias", (req, res) => {
   res.redirect(301, `/mais-vendidos${q ? `?${q}` : ""}`);
 });
 
+// ── Feed de produtos do Google Merchant Center (gerado no Backend) ──
+app.get("/feed/google.xml", async (req, res) => {
+  try {
+    const r = await fetch(`${BACKEND_URL}/api/feed/google.xml`, { signal: AbortSignal.timeout(30000) });
+    if (!r.ok) return res.status(502).type("text/plain").send("Feed temporariamente indisponível");
+    res.set("Cache-Control", "public, max-age=1800").type("application/xml").send(await r.text());
+  } catch (e) {
+    res.status(502).type("text/plain").send("Feed temporariamente indisponível");
+  }
+});
+
 // ── SEO: robots.txt e sitemap.xml ──
 seo.registarRotas(app, { obterCache: () => cache, getProductsPaged, paginas });
 
