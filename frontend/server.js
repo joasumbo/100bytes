@@ -114,14 +114,22 @@ function montarCatalogo(todas) {
   const img = (c) => (c.imageKey ? CDN + "/" + c.imageKey : null);
   const filhos = (id) => todas.filter((c) => c.parentId === id);
   const total = (c) => n(c) + filhos(c.id).reduce((s, f) => s + total(f), 0);
+  // imagem própria ou, se não tiver, a da subcategoria (de qualquer nível) com mais produtos
+  const imagem = (c) =>
+    img(c) ||
+    filhos(c.id)
+      .sort((a, b) => total(b) - total(a))
+      .map(imagem)
+      .find(Boolean) ||
+    null;
   return todas
     .filter((c) => !c.parentId)
     .map((r) => {
       const subs = filhos(r.id)
-        .map((c) => ({ name: c.name, slug: c.slug, count: total(c), image: img(c) }))
+        .map((c) => ({ name: c.name, slug: c.slug, count: total(c), image: imagem(c) }))
         .filter((c) => c.count > 0)
         .sort((a, b) => b.count - a.count);
-      return { name: r.name, slug: r.slug, count: total(r), image: img(r) || (subs.find((c) => c.image) || {}).image || null, children: subs };
+      return { name: r.name, slug: r.slug, count: total(r), image: imagem(r), children: subs };
     })
     .filter((r) => r.count > 0)
     .sort((a, b) => b.count - a.count);
@@ -168,7 +176,11 @@ async function refreshCache() {
       .filter((s) => s.active)
       .sort((a, b) => a.order - b.order);
 
-    cache = { catalogo: montarCatalogo(allCategories), categories, allCategories, featured, onSale, newest, tabsData: { topCats, byCategory }, brands, sliders, freeShippingThreshold, testimonials, fetchedAt: Date.now() };
+    const redirects = await fetch(`${BACKEND_URL}/api/categories/redirects`)
+      .then((r) => r.json())
+      .then((d) => Object.fromEntries((d.redirects || []).map((x) => [x.fromSlug, x.toSlug])))
+      .catch(() => cache.redirects || {});
+    cache = { redirects, catalogo: montarCatalogo(allCategories), categories, allCategories, featured, onSale, newest, tabsData: { topCats, byCategory }, brands, sliders, freeShippingThreshold, testimonials, fetchedAt: Date.now() };
     console.log(`[cache] ${categories.length} cat-raiz, ${allCategories.length} cat-total, ${featured.length} destaque, ${onSale.length} oferta, ${sliders.length} slides`);
   } catch (e) {
     console.error("[cache] Erro ao carregar:", e.message);
@@ -760,7 +772,15 @@ app.get("/:slug([a-z0-9][a-z0-9-]*)", async (req, res, next) => {
     const slug = req.params.slug;
     // Verificar se é uma categoria conhecida (lookup síncrono no cache)
     const category = await getCategoryBySlug(slug, cache.allCategories);
-    if (!category) return next(); // não é categoria → 404
+    if (!category) {
+      // Endereço de uma categoria antiga (famílias do Winmax) → categoria nova (301, mantém o Google)
+      const destino = (cache.redirects || {})[slug];
+      if (destino !== undefined) {
+        const q = new URLSearchParams(req.query || {}).toString();
+        return res.redirect(301, "/" + destino + (q ? "?" + q : ""));
+      }
+      return next(); // não é categoria → 404
+    }
 
     const page = Math.max(1, parseInt(req.query.page) || 1);
     const sort = req.query.sort || "";
@@ -769,7 +789,16 @@ app.get("/:slug([a-z0-9][a-z0-9-]*)", async (req, res, next) => {
     const brandId = req.query.brandId || null;
     const { sortBy, sortOrder } = mapSort(sort);
 
-    const categoryIds = [category.id, ...((category.children || []).map((child) => child.id))];
+    // A categoria e todas as que estão abaixo dela (a árvore tem até 3 níveis)
+    const ativas = (cache.allCategories || []).filter((c) => c.active);
+    // atalhos das subcategorias: contar também os produtos dos níveis abaixo
+    const totalDe = (id) =>
+      ativas.filter((c) => c.parentId === id).reduce((s, f) => s + totalDe(f.id), ((ativas.find((c) => c.id === id) || {})._count || {}).products || 0);
+    category.children = (category.children || []).map((c) => Object.assign({}, c, { _count: { products: totalDe(c.id) } }));
+    const categoryIds = [category.id];
+    for (let i = 0; i < categoryIds.length; i++) {
+      ativas.filter((c) => c.parentId === categoryIds[i]).forEach((c) => categoryIds.push(c.id));
+    }
     let paged;
     let topProducts;
     // Para as facetas (marcas, preços): todos os produtos da categoria, sem filtros

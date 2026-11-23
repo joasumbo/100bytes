@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { SearchService } from '../search/search.service';
 import { PushService } from '../push/push.service';
+import { ClassificacaoService } from '../categories/classificacao.service';
 import { slugify } from '../common/slugify';
 import { marcaDoNome } from './winmax-marcas';
 
@@ -25,6 +26,7 @@ export class WinmaxCatalogService {
     private readonly prisma: PrismaService,
     private readonly search: SearchService,
     private readonly push: PushService,
+    private readonly classificacao: ClassificacaoService,
   ) {}
 
   /** Publica todos os artigos (ou só os códigos indicados). Não corre duas vezes em simultâneo. */
@@ -121,7 +123,7 @@ export class WinmaxCatalogService {
                 description: textoSimples(a.info.description),
               }),
             ...(!existente.categoryId && {
-              categoryId: await this.categoria(a, familias, cacheCat),
+              categoryId: await this.classificacao.categoriaWinmax(a.designation, [a.familyCode, a.subFamilyCode, a.subSubFamilyCode]),
             }),
             ...(!existente.brandId && {
               brandId: await this.marca(a, marcas, cacheMarca),
@@ -140,7 +142,7 @@ export class WinmaxCatalogService {
             description: a.info?.description
               ? textoSimples(a.info.description)
               : null,
-            categoryId: await this.categoria(a, familias, cacheCat),
+            categoryId: await this.classificacao.categoriaWinmax(a.designation, [a.familyCode, a.subFamilyCode, a.subSubFamilyCode]),
             brandId: await this.marca(a, marcas, cacheMarca),
           },
         });

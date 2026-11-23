@@ -45,6 +45,8 @@ model Category {
   sortOrder   Int        @default(0)
   // Família do Winmax de onde a categoria foi criada (ex.: "1" ou "1.2")
   winmaxFamilyId String?   @unique
+  // true = faz parte da árvore definida pela 100 bytes (src/categories/arvore-site.ts)
+  arvore      Boolean    @default(false)
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt
   parent      Category?  @relation("SubCategories", fields: [parentId], references: [id])
@@ -73,6 +75,8 @@ model Product {
   stock          Int          @default(0)
   stockAlert     Int          @default(5)
   categoryId     String?
+  // true = categoria escolhida à mão no admin (a classificação automática não a muda)
+  categoryManual Boolean      @default(false)
   brandId        String?
   active         Boolean      @default(true)
   featured       Boolean      @default(false)
@@ -471,4 +475,13 @@ model PushSetting {
   updatedAt DateTime @updatedAt
 
   @@map("push_settings")
+}
+
+// Endereços de categorias antigas (famílias do Winmax) → categoria nova, para redirecionar (301)
+model CategoryRedirect {
+  fromSlug  String   @id
+  toSlug    String
+  createdAt DateTime @default(now())
+
+  @@map("category_redirects")
 }

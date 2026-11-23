@@ -254,9 +254,11 @@ export class ProductsService {
   async update(id: string, dto: UpdateProductDto) {
     const existing = await this.prisma.product.findUnique({
       where: { id },
-      select: { id: true, name: true, reference: true },
+      select: { id: true, name: true, reference: true, categoryId: true },
     });
     if (!existing) throw new NotFoundException('Produto não encontrado.');
+    // Categoria mudada à mão no admin: a classificação automática deixa de a alterar
+    const categoriaManual = (dto.categoryId || null) !== existing.categoryId;
 
     if (dto.reference && dto.reference !== existing.reference) {
       const ref = await this.prisma.product.findUnique({ where: { reference: dto.reference }, select: { id: true } });
@@ -291,6 +293,7 @@ export class ProductsService {
           stock: dto.stock ?? 0,
           stockAlert: dto.stockAlert ?? 5,
           categoryId: dto.categoryId || null,
+          ...(categoriaManual && { categoryManual: true }),
           brandId: dto.brandId || null,
           active: dto.active ?? true,
           featured: dto.featured ?? false,

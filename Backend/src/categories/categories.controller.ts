@@ -1,6 +1,8 @@
 import { Controller, Get, Post, Put, Delete, Body, Param, Query, UseGuards } from '@nestjs/common';
 import { CategoriesService } from './categories.service';
 import { CategoriasDestaqueService } from './categorias-destaque.service';
+import { ClassificacaoService } from './classificacao.service';
+import { PrismaService } from '../prisma/prisma.service';
 import { CreateCategoryDto, UpdateCategoryDto } from './dto/category.dto';
 import { AuthGuard } from '../auth/auth.guard';
 
@@ -9,7 +11,22 @@ export class CategoriesController {
   constructor(
     private categories: CategoriesService,
     private destaques: CategoriasDestaqueService,
+    private classificacao: ClassificacaoService,
+    private prisma: PrismaService,
   ) {}
+
+  /** Público: endereços de categorias antigas → categoria nova (a loja redireciona com 301) */
+  @Get('redirects')
+  async redirects() {
+    return { redirects: await this.prisma.categoryRedirect.findMany({ select: { fromSlug: true, toSlug: true } }) };
+  }
+
+  /** Admin: voltar a aplicar a árvore e a classificação automática (os produtos corrigidos à mão não mudam) */
+  @Post('arvore/aplicar')
+  @UseGuards(AuthGuard)
+  aplicarArvore() {
+    return this.classificacao.aplicar();
+  }
 
   /** Público: categorias com mais produtos (secção da página inicial), com imagem */
   @Get('destaque')

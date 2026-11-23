@@ -199,10 +199,8 @@ function registarRotas(app, { obterCache, getProductsPaged, paginas }) {
         Object.keys(paginas || {}).forEach((slug) => add("/" + slug, "0.3", "monthly"));
 
         const cache = obterCache();
-        (cache.catalogo || []).forEach((r) => {
-          add("/" + r.slug, "0.8", "daily");
-          (r.children || []).forEach((c) => add("/" + c.slug, "0.7", "daily"));
-        });
+        // todas as categorias ativas, de todos os níveis
+        (cache.allCategories || []).filter((c) => c.active).forEach((c) => add("/" + c.slug, c.parentId ? "0.7" : "0.8", "daily"));
 
         // todos os produtos ativos (páginas de 200)
         for (let pagina = 1, total = 1; pagina <= total && pagina <= 50; pagina++) {
