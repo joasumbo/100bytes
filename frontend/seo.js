@@ -11,7 +11,7 @@ const LOGO = SITE + "/img/logo-completo.png";
 const IMAGEM_PADRAO = SITE + "/img/og-100bytes.jpg";
 const DESCRICAO_PADRAO =
   "Loja de informática em Luanda: computadores, redes, câmaras de segurança e acessórios. " +
-  "Lojas na Liga Africana e no Samba e entrega em todo o país.";
+  "Loja e assistência técnica na Liga Africana e entrega em todo o país.";
 
 // Lojas físicas (dados mostrados no rodapé do site)
 const LOJAS = [
@@ -19,11 +19,6 @@ const LOJAS = [
     nome: "100 bytes Liga Africana (loja e assistência técnica)",
     rua: "Rua da Liga Africana, n.º 81",
     telefone: "+244928499325",
-  },
-  {
-    nome: "100 bytes Samba",
-    rua: "Rua Direita da Samba, 153 (ao lado da Mecauto)",
-    telefone: "+244928499319",
   },
 ];
 const REDES = ["https://www.facebook.com/p/100bytes-100063935954143/", "https://www.instagram.com/100.bytes/"];

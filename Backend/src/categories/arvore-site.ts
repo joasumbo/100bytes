@@ -133,7 +133,8 @@ export const ARVORE_SITE: NoCategoria[] = [
       { nome: 'Videoporteiro', slug: 'videoporteiro' },
       // acrescentadas: catálogo da Stylus
       { nome: 'Alarmes e Controlo de Acessos', slug: 'alarmes-e-controlo-de-acessos' },
-      { nome: 'Eletrodomésticos', slug: 'eletrodomesticos' },
+      // só pequenos: os grandes eletrodomésticos ficam fora do site (decisão da 100 bytes, 26/11/2026)
+      { nome: 'Pequenos Eletrodomésticos', slug: 'eletrodomesticos' },
       { nome: 'Casa Inteligente e Iluminação', slug: 'casa-inteligente' },
       { nome: 'Beleza e Cuidado Pessoal', slug: 'beleza-e-cuidado-pessoal' },
     ],

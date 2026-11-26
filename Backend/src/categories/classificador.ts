@@ -20,7 +20,11 @@ export function normalizar(t: string) {
 }
 
 /** [expressão sobre o nome normalizado, slug da categoria final] — a ordem importa */
+/** Produtos que não entram no site (grandes eletrodomésticos: logística demasiado complexa) */
+export const EXCLUIDO = 'excluido';
+
 export const REGRAS_NOME: [RegExp, string][] = [
+  [/^gd\b|\barca\b|\bfrigorifico|\bcombinado\b|\bcongelador\b|\bexaustor\b|\bplaca\b.*\b(gas|inducao|vitroceramica|eletrica|electrica)\b|\bforno\b.*\b(encastrar|encastre|b-in)\b|\bmaquina de lavar\b|\bmaquina de secar\b|\bar condicionado\b|\bfogao\b|\bgarrafeira\b/, EXCLUIDO],
   // Subcategorias acrescentadas para o catálogo completo (antes das genéricas)
   [/\bmod ddr|\bddr[345]\b|\bsodimm\b|\bdimm\b|\bmemoria ram\b|\bprocessador\b|\bplaca grafica\b|\bmotherboard\b|\bboard\b/, 'memorias-e-componentes'],
   [/\binverter\b|\bmodulo (de )?potencia\b|\bmodulo de comutacao\b|\bgancho telhado\b|\bperfil pal\b|\bsapata\b|\bfixador\b.*\bpv\b|\bfiltro sinusoidal\b|\bparafuso\b|\bporca\b|\banilha\b|\bperno\b|\bplaca ajuste\b|\bpeca ligacao\b/, 'energia-solar'],
@@ -44,8 +48,9 @@ export const REGRAS_NOME: [RegExp, string][] = [
   [/^leg\b|\blegrand\b|\bhager\b|\bdisjuntor\b|\bdiferencial\b|\binterruptor\b|\bcalha\b.*\bdlp\b|\bdlp\b|\bcaixa (de )?(embutir|encastrar|saliente|chao)\b|\bobturador\b|\bmosaic\b|\bquadro electrico\b|\bposte\b|\bluminaria\b/, 'material-eletrico'],
   [/\bcentral de alarme\b|\balarme\b|\bsirene\b|\bfechadura\b|\bcatraca\b|\bcontrolo de acesso\b|\bcontrole de acesso\b|\bbiometric/, 'alarmes-e-controlo-de-acessos'],
   [/\bfita led\b|\blampada\b|\byeelight\b|\bsmart home\b|\bsensor\b|\btomada inteligente\b/, 'casa-inteligente'],
-  [/^gd\b|^pd\b|\barca\b|\bfrigorifico\b|\bexaustor\b|\bplaca\b.*\b(gas|inducao|vitroceramica)\b|\bforno\b|\bmicro-?ondas\b|\bmaquina de lavar\b|\bfritadeira\b|\bbatedeira\b|\bvarinha\b|\baspirador\b|\bventoinha\b|\bpurificador\b|\bar condicionado\b|\bchaleira\b|\btorradeira\b|\bliquidificadora\b|\bferro de engomar\b/, 'eletrodomesticos'],
+  [/^hpe ar\b/, 'rack-e-acessorios'],
   [/\bsecador\b|\baparador\b|\bmaquina de barbear\b|\bbarbear\b|\bescova de dentes\b|\bescovas de dentes\b|\bdepiladora\b|\bbalanca\b/, 'beleza-e-cuidado-pessoal'],
+  [/^gd\b|^pd\b|\barca\b|\bfrigorifico\b|\bexaustor\b|\bplaca\b.*\b(gas|inducao|vitroceramica)\b|\bforno\b|\bmicro-?ondas\b|\bmaquina de lavar\b|\bfritadeira\b|\bbatedeira\b|\bvarinha\b|\baspirador\b|\bventoinha\b|\bpurificador\b|\bar condicionado\b|\bchaleira\b|\btorradeira\b|\bliquidificadora\b|\bferro de engomar\b/, 'eletrodomesticos'],
   [/^hpe\b.*\b(gb|tb|pc4|pc3|sas|sata|hdd|ssd|psu|power supply|fan|kit)\b/, 'servidores'],
   [/\blfd\b|\bdisplay profissional\b|\bvideowall\b/, 'monitores'],
   [/\bsuporte de parede\b|\bsuporte\b.*\b(camara|camera|dome|bullet)\b/, 'camaras-de-seguranca'],
@@ -143,6 +148,7 @@ export const REGRAS_NOME: [RegExp, string][] = [
 
 /** Família de origem (nomes normalizados, do mais específico ao mais geral) → categoria */
 export const REGRAS_FAMILIA: [RegExp, string][] = [
+  [/grandes electrodomesticos|grandes eletrodomesticos/, EXCLUIDO],
   [/bolsas|mochilas/, 'bolsas-e-mochilas'],
   [/chaves|ferramenta/, 'ferramentas'],
   [/radio comunicacao/, 'radios-de-comunicacao'],
