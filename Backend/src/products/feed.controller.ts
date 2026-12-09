@@ -1,11 +1,13 @@
 import { Controller, Get, Header } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { R2Service } from '../r2/r2.service';
+import { MarcaAguaService } from '../r2/marca-agua.service';
 
 /**
  * Feed de produtos para o Google Merchant Center (RSS 2.0 com o espaço de nomes g:).
  * A loja publica-o em https://100bytes.co.ao/feed/google.xml (proxy para /api/feed/google.xml).
  * Envio e devoluções configuram-se no próprio Merchant Center.
+ * As fotos vão sem marca d'água: o Google Shopping recusa fotos com logos.
  */
 const SITE = (process.env.SITE_URL || 'https://100bytes.co.ao').replace(/\/$/, '');
 
@@ -73,8 +75,8 @@ export class FeedController {
         `<g:title>${esc(texto(p.name, 150))}</g:title>`,
         `<g:description>${esc(descricao)}</g:description>`,
         `<g:link>${esc(url)}</g:link>`,
-        `<g:image_link>${esc(this.r2.publicUrl(p.imageKeys[0]))}</g:image_link>`,
-        ...p.imageKeys.slice(1, 10).map((k) => `<g:additional_image_link>${esc(this.r2.publicUrl(k))}</g:additional_image_link>`),
+        `<g:image_link>${esc(this.r2.publicUrl(MarcaAguaService.original(p.imageKeys[0])))}</g:image_link>`,
+        ...p.imageKeys.slice(1, 10).map((k) => `<g:additional_image_link>${esc(this.r2.publicUrl(MarcaAguaService.original(k)))}</g:additional_image_link>`),
         `<g:availability>${emStock ? 'in_stock' : 'out_of_stock'}</g:availability>`,
         `<g:price>${preco(p.basePrice)}</g:price>`,
         ...(p.salePrice && p.salePrice > 0 && p.salePrice < p.basePrice ? [`<g:sale_price>${preco(p.salePrice)}</g:sale_price>`] : []),

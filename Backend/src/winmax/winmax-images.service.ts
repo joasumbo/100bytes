@@ -252,6 +252,7 @@ export class WinmaxImagesService implements OnApplicationBootstrap {
     });
     if (!img) throw new NotFoundException('Foto não encontrada.');
     await this.r2.delete(img.key);
+    if (img.markedKey) await this.r2.delete(img.markedKey);
     await this.prisma.winmaxArticleImage.delete({ where: { id } });
     await this.reordenar(code);
     return { ok: true };

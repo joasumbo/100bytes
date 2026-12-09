@@ -3,6 +3,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { SearchService } from '../search/search.service';
 import { PushService } from '../push/push.service';
 import { ClassificacaoService } from '../categories/classificacao.service';
+import { MarcaAguaService } from '../r2/marca-agua.service';
 import { slugify } from '../common/slugify';
 import { marcaDoNome } from './winmax-marcas';
 
@@ -27,6 +28,7 @@ export class WinmaxCatalogService {
     private readonly search: SearchService,
     private readonly push: PushService,
     private readonly classificacao: ClassificacaoService,
+    private readonly marcaAgua: MarcaAguaService,
   ) {}
 
   /** Publica todos os artigos (ou só os códigos indicados). Não corre duas vezes em simultâneo. */
@@ -73,6 +75,23 @@ export class WinmaxCatalogService {
       },
     });
 
+    // Marca d'água: as fotos dos artigos visíveis que ainda não têm versão com logo
+    const semMarca = artigos
+      .filter((a) => a.present && a.stockTotal > 0 && (a.priceWithTax ?? 0) > 0)
+      .flatMap((a) => a.images)
+      .filter((i) => !i.markedKey);
+    for (let i = 0; i < semMarca.length; i += 4) {
+      await Promise.all(
+        semMarca.slice(i, i + 4).map(async (img) => {
+          const markedKey = await this.marcaAgua.criar(img.key);
+          if (!markedKey) return;
+          img.markedKey = markedKey;
+          await this.prisma.winmaxArticleImage.update({ where: { id: img.id }, data: { markedKey } });
+        }),
+      );
+    }
+    if (semMarca.length) this.log.log(`Marca d'água aplicada em ${semMarca.filter((i) => i.markedKey).length}/${semMarca.length} fotos.`);
+
     const familias = new Map(
       (
         await this.prisma.winmaxFamily.findMany({
@@ -102,7 +121,8 @@ export class WinmaxCatalogService {
         costPrice: a.costPrice,
         stock: Math.max(0, Math.floor(a.stockTotal)),
         trackStock: true,
-        imageKeys: a.images.map((i) => i.key),
+        // no site aparece a versão com logo (o feed do Google volta à original)
+        imageKeys: a.images.map((i) => i.markedKey ?? i.key),
         active: visivel,
       };
 

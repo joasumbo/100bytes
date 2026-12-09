@@ -169,6 +169,7 @@ model WinmaxArticleImage {
   source      String // icecat | winmax | upload
   sourceUrl   String?
   position    Int           @default(0)
+  markedKey   String? // versão com o logo da 100 bytes (marca d'água), mostrada no site
   createdAt   DateTime      @default(now())
   article     WinmaxArticle @relation(fields: [articleCode], references: [code], onDelete: Cascade)
 

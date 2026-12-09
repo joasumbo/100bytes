@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { R2Service } from '../r2/r2.service';
+import { MarcaAguaService } from '../r2/marca-agua.service';
 
 /**
  * Categorias em destaque na página inicial (as que têm mais produtos visíveis)
@@ -65,7 +66,8 @@ export class CategoriasDestaqueService {
           orderBy: [{ basePrice: 'desc' }],
           select: { imageKeys: true },
         });
-        const origem = produto?.imageKeys[0];
+        // a imagem da categoria parte da foto original, sem o logo
+        const origem = produto?.imageKeys[0] && MarcaAguaService.original(produto.imageKeys[0]);
         if (!origem) continue;
         try {
           const res = await fetch(this.r2.publicUrl(origem), { signal: AbortSignal.timeout(30000) });
