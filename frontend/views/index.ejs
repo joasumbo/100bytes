@@ -367,6 +367,18 @@
                 #content .container { padding-left:12px; padding-right:12px; }
                 .hh-cards .hh-card { height:auto; }
             }
+            /* Explorar por categoria: uma só linha de 8, a ocupar a largura toda, e "Ver todas" abre o menu de categorias */
+            .cx-grelha { grid-template-columns:repeat(8, minmax(0,1fr)); }
+            .cx-circulo { max-width:132px; }
+            .cx-nome { max-width:140px; }
+            .cx-todas { border:0; background:none; padding:0; color:#E06F00; font-size:14px; font-weight:600; display:inline-flex; align-items:center; gap:6px; cursor:pointer; }
+            .cx-todas i { font-size:11px; transition:transform .2s; }
+            .cx-todas:hover { color:#F57C00; }
+            .cx-todas:hover i { transform:translateX(3px); }
+            @media (max-width: 991.98px) {
+                .cx-grelha { grid-template-columns:none; grid-template-rows:auto; }
+                .cx-todas { font-size:13px; }
+            }
         </style>
 </head>
 
@@ -446,9 +458,10 @@
             <section class="cx" aria-labelledby="cxTitulo">
                 <div class="cx-topo">
                     <h2 id="cxTitulo" class="cx-titulo">Explorar por categoria</h2>
+                    <button type="button" class="cx-todas" onclick="var b=document.querySelector('[data-abrir-categorias]'); if (b) b.click();">Ver todas <i class="fas fa-arrow-right"></i></button>
                 </div>
                 <ul class="cx-grelha">
-                    <% categoriasDestaque.forEach(function (c) { %>
+                    <% categoriasDestaque.slice(0, 8).forEach(function (c) { %>
                     <li>
                         <a class="cx-item" href="/<%= c.slug %>" data-cat="<%= c.slug %>">
                             <span class="cx-circulo"><% if (c.image) { %><img src="<%= c.image %>" alt="" loading="lazy" decoding="async" width="96" height="96"><% } %></span>
