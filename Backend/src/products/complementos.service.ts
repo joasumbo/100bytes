@@ -198,6 +198,66 @@ export class ComplementosService {
   }
 
   /**
+   * Separadores da página inicial, preenchidos automaticamente:
+   *  - novidades: últimas chegadas (última compra ao fornecedor no Winmax, senão data de criação);
+   *  - promocoes: produtos com preço de desconto (maior desconto primeiro);
+   *  - procurados: mais vistos/adicionados ao carrinho/comprados nos últimos 14 dias;
+   *    completa com os de maior valor em stock quando há pouca atividade.
+   */
+  async vitrine(limite = 8) {
+    const { produtos } = await this.dados();
+    if (!produtos.length) return { novidades: [], promocoes: [], procurados: [] };
+
+    const datas = await this.prisma.product.findMany({
+      where: { id: { in: produtos.map((p) => p.id) } },
+      select: { id: true, createdAt: true, winmaxCode: true },
+    });
+    const codigos = datas.map((d) => d.winmaxCode).filter((c): c is string => !!c);
+    const compras = codigos.length
+      ? await this.prisma.winmaxArticle.findMany({ where: { code: { in: codigos } }, select: { code: true, lastPurchaseDate: true } })
+      : [];
+    const compraPorCodigo = new Map(compras.map((c) => [c.code, c.lastPurchaseDate?.getTime() ?? 0]));
+    const chegada = new Map(datas.map((d) => [d.id, (d.winmaxCode && compraPorCodigo.get(d.winmaxCode)) || d.createdAt.getTime()]));
+
+    const desde = new Date(Date.now() - 14 * 24 * 3600 * 1000);
+    const ev = await this.prisma.event
+      .groupBy({
+        by: ['productId', 'type'],
+        where: { productId: { not: null }, createdAt: { gte: desde }, type: { in: ['view', 'add_to_cart', 'purchase'] } },
+        _count: true,
+      })
+      .catch(() => []);
+    const pesos: Record<string, number> = { view: 1, add_to_cart: 4, purchase: 10 };
+    const pontos = new Map<string, number>();
+    for (const e of ev) {
+      if (e.productId) pontos.set(e.productId, (pontos.get(e.productId) ?? 0) + e._count * (pesos[e.type] ?? 0));
+    }
+    const valor = (p: Candidato) => (p.salePrice ?? p.basePrice) * p.stock;
+
+    const novidades = [...produtos].sort((a, b) => (chegada.get(b.id) ?? 0) - (chegada.get(a.id) ?? 0)).slice(0, limite);
+    const promocoes = produtos
+      .filter((p) => p.salePrice != null && p.salePrice > 0 && p.salePrice < p.basePrice)
+      .sort((a, b) => a.salePrice! / a.basePrice - b.salePrice! / b.basePrice)
+      .slice(0, limite);
+    const procurados = [...produtos]
+      .sort((a, b) => (pontos.get(b.id) ?? 0) - (pontos.get(a.id) ?? 0) || valor(b) - valor(a))
+      .slice(0, limite);
+
+    // Dados completos (marca, categoria, datas) para os cartões da loja, pela ordem calculada
+    const ids = [...new Set([...novidades, ...promocoes, ...procurados].map((p) => p.id))];
+    const completos = await this.prisma.product.findMany({
+      where: { id: { in: ids } },
+      include: {
+        category: { select: { id: true, name: true, slug: true } },
+        brand: { select: { id: true, name: true, logoKey: true } },
+      },
+    });
+    const porId = new Map(completos.map((p) => [p.id, p]));
+    const lista = (l: Candidato[]) => l.map((p) => porId.get(p.id)).filter(Boolean);
+    return { novidades: lista(novidades), promocoes: lista(promocoes), procurados: lista(procurados) };
+  }
+
+  /**
    * Semelhantes e substitutos calculados pela camada Python (recs/similares.py),
    * só com produtos ativos, com foto e (substitutos) com stock.
    */

@@ -12,7 +12,7 @@ function reenviarCorpo(proxyReq, req) {
   if (tipo.includes("application/json") || tipo.includes("application/x-www-form-urlencoded")) fixRequestBody(proxyReq, req);
 }
 const { getCategoriasDestaque, getRootCategories, getAllCategories, findCategoryBySlug, getCategoryBySlug, getTopCategories } = require("./api/categories");
-const { getDestaques, getSemelhantes, searchProducts, getComplementos, getFeatured, getOnSale, getNewest, getProductById, getRelated, getByCategory, getProductsPaged, getBestSellers, NOVIDADE_MS } = require("./api/products");
+const { getVitrine, getDestaques, getSemelhantes, searchProducts, getComplementos, getFeatured, getOnSale, getNewest, getProductById, getRelated, getByCategory, getProductsPaged, getBestSellers, NOVIDADE_MS } = require("./api/products");
 const { getBrands } = require("./api/brands");
 const { paginas } = require("./data/paginas");
 const seo = require("./seo");
@@ -147,7 +147,7 @@ function formatKz(value) {
 
 async function refreshCache() {
   try {
-    const [categories, allCategories, featured, onSale, newest, topCats, brands, slidersRes, shippingRes, testimonialsRes] = await Promise.all([
+    const [categories, allCategories, featured, onSale, newest, topCats, brands, slidersRes, shippingRes, testimonialsRes, vitrine] = await Promise.all([
       getRootCategories(12),
       getAllCategories(),
       getFeatured(),
@@ -158,6 +158,7 @@ async function refreshCache() {
       fetch(`${BACKEND_URL}/api/content/home-sliders`).then((r) => r.json()).catch(() => null),
       fetch(`${BACKEND_URL}/api/content/shipping`).then((r) => r.json()).catch(() => null),
       fetch(`${BACKEND_URL}/api/content/testimonials`).then((r) => r.json()).catch(() => null),
+      getVitrine(),
     ]);
 
     const threshold = Number(shippingRes?.entry?.data?.freeShippingThreshold);
@@ -180,7 +181,7 @@ async function refreshCache() {
       .then((r) => r.json())
       .then((d) => Object.fromEntries((d.redirects || []).map((x) => [x.fromSlug, x.toSlug])))
       .catch(() => cache.redirects || {});
-    cache = { redirects, catalogo: montarCatalogo(allCategories), categories, allCategories, featured, onSale, newest, tabsData: { topCats, byCategory }, brands, sliders, freeShippingThreshold, testimonials, fetchedAt: Date.now() };
+    cache = { redirects, catalogo: montarCatalogo(allCategories), categories, allCategories, featured, onSale, newest, tabsData: { topCats, byCategory }, vitrine, brands, sliders, freeShippingThreshold, testimonials, fetchedAt: Date.now() };
     console.log(`[cache] ${categories.length} cat-raiz, ${allCategories.length} cat-total, ${featured.length} destaque, ${onSale.length} oferta, ${sliders.length} slides`);
   } catch (e) {
     console.error("[cache] Erro ao carregar:", e.message);
@@ -466,6 +467,7 @@ app.get(["/", "/index.html"], async (req, res, next) => {
       onSale: cache.onSale,
       newest: cache.newest,
       tabsData: cache.tabsData,
+      vitrine: cache.vitrine,
       brands: cache.brands,
       sliders: cache.sliders,
       destaques: await getDestaques(),

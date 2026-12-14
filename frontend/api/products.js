@@ -211,4 +211,15 @@ async function searchProducts({ q, page = 1, perPage = 24, categorySlug, brand, 
   };
 }
 
-module.exports = { getDestaques, getSemelhantes, searchProducts, getComplementos, getFeatured, getOnSale, getNewest, getProductById, getRelated, getByCategory, getProductsPaged, getBestSellers, NOVIDADE_MS };
+/** Separadores da página inicial: novidades, promoções e mais procurados (calculados no backend) */
+async function getVitrine() {
+  try {
+    const d = await apiFetch('/products/vitrine');
+    const m = (l) => (l || []).map(mapProduct);
+    return { novidades: m(d.novidades), promocoes: m(d.promocoes), procurados: m(d.procurados) };
+  } catch (e) {
+    return { novidades: [], promocoes: [], procurados: [] };
+  }
+}
+
+module.exports = { getVitrine, getDestaques, getSemelhantes, searchProducts, getComplementos, getFeatured, getOnSale, getNewest, getProductById, getRelated, getByCategory, getProductsPaged, getBestSellers, NOVIDADE_MS };

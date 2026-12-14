@@ -28,6 +28,12 @@ export class ProductsController {
     return this.complementos.destaques();
   }
 
+  /** Público: separadores da página inicial (novidades, promoções, mais procurados) */
+  @Get('vitrine')
+  vitrine() {
+    return this.complementos.vitrine();
+  }
+
   @Get('bestsellers')
   bestSellers(@Query('limit') limit?: string) {
     return this.products.bestSellers(parseInt(limit ?? '24'));
