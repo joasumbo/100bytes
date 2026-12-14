@@ -348,7 +348,7 @@
             .hh-cards { grid-template-rows:none; grid-template-columns:1fr 1fr; height:auto; min-height:0; }
             .hh-cards .hh-card { height:190px; }
             /* Hero colado à barra do topo, de ponta a ponta, sem cantos arredondados e um pouco mais baixo */
-            .hh { margin-top:0; padding:0; row-gap:16px; }
+            .hh { margin-top:0; margin-bottom:28px; padding:0; row-gap:16px; }
             .hh-slider { border-radius:0; aspect-ratio:1893 / 590; }
             .hh-cards { padding:0 24px; }
             @media (max-width: 991.98px) {
@@ -417,7 +417,7 @@
                 }
             %>
             <h1 class="sr-only">100 bytes, loja de informática em Luanda: computadores, redes, câmaras de segurança e acessórios</h1>
-            <section class="hh <%= cartoes.length ? '' : 'hh-solo' %>" aria-label="Destaques">
+            <section class="hh hh-solo" aria-label="Destaques">
                 <div class="hh-slider" id="hhSlider" aria-roledescription="carrossel">
                     <div class="hh-track" id="hhTrack">
                         <% slides.forEach(function (slide, i) { var link = slide.ctaLink || slide.link; %>
@@ -438,21 +438,6 @@
                     <% } %>
                 </div>
 
-                <% if (cartoes.length) { %>
-                <div class="hh-cards">
-                    <% cartoes.forEach(function (c) { var p = c.p; %>
-                    <a class="hh-card" href="/<%= p.categorySlug || 'produto' %>/<%= p.urlKey %>">
-                        <div class="hh-card-txt">
-                            <span class="hh-tag"><%= c.etiqueta %></span>
-                            <span class="hh-card-nome"><%= p.name %></span>
-                            <span class="hh-card-preco"><%= p.salePrice || p.basePrice %></span>
-                            <span class="hh-card-cta">Ver produto <i class="fas fa-arrow-right"></i></span>
-                        </div>
-                        <div class="hh-card-img"><% if (p.image) { %><img src="<%= p.image %>" alt="<%= p.name %>" decoding="async"><% } %></div>
-                    </a>
-                    <% }) %>
-                </div>
-                <% } %>
             </section>
             <% if (typeof categoriasDestaque !== "undefined" && categoriasDestaque.length) { %>
             <section class="cx" aria-labelledby="cxTitulo">
