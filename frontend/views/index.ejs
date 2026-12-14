@@ -347,6 +347,11 @@
             .hh { grid-template-columns:1fr; }
             .hh-cards { grid-template-rows:none; grid-template-columns:1fr 1fr; height:auto; min-height:0; }
             .hh-cards .hh-card { height:190px; }
+            /* Hero colado à barra do topo, de ponta a ponta, sem cantos arredondados e um pouco mais baixo */
+            .hh { margin-top:0; padding:0; row-gap:16px; }
+            .hh-slider { border-radius:0; aspect-ratio:1893 / 590; }
+            .hh-cards { padding:0 24px; }
+            @media (max-width: 991.98px) { .hh { margin-top:0; padding:0; } .hh-slider { border-radius:0; } .hh-cards { padding:0 12px; } }
             @media (max-width: 991.98px) {
                 .hh, .cx { padding:0 12px; }
                 #content .container { padding-left:12px; padding-right:12px; }
