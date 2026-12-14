@@ -341,6 +341,17 @@
                 .cx-circulo { width:76px; }
                 .cx-nome { font-size:12px; }
             }
+            /* Página inicial a toda a largura (14/12/2026): hero em cima, destaques por baixo */
+            .hh, .cx { max-width:none; padding:0 24px; }
+            #content .container { max-width:none; padding-left:24px; padding-right:24px; }
+            .hh { grid-template-columns:1fr; }
+            .hh-cards { grid-template-rows:none; grid-template-columns:1fr 1fr; height:auto; min-height:0; }
+            .hh-cards .hh-card { height:190px; }
+            @media (max-width: 991.98px) {
+                .hh, .cx { padding:0 12px; }
+                #content .container { padding-left:12px; padding-right:12px; }
+                .hh-cards .hh-card { height:auto; }
+            }
         </style>
 </head>
 

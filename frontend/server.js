@@ -469,9 +469,8 @@ app.get(["/", "/index.html"], async (req, res, next) => {
       brands: cache.brands,
       sliders: cache.sliders,
       destaques: await getDestaques(),
-      // Proposta de skin (laterais clicáveis) com o artigo que chegou mais recentemente ao Winmax
-      // Ligada por omissão; ?skin=0 desliga (para comparar)
-      skin: req.query.skin === "0" ? null : (await getDestaques()).novidade,
+      // Skin (laterais clicáveis): desligado por decisão de 14/12/2026; ?skin=1 mostra-o para comparar
+      skin: req.query.skin === "1" ? (await getDestaques()).novidade : null,
       categoriasDestaque: await getCategoriasDestaque(20),
       testimonials: cache.testimonials,
     });

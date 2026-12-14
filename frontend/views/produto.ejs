@@ -1103,7 +1103,7 @@
                             <a href="#" class="pp-store-card" onclick="abrirModalLoja(event)">
                                 <div>
                                     <div class="pp-store-title">Rua da Liga Africana, n.º 81</div>
-                                    <div class="pp-store-sub">Levantamento grátis na Loja 1, Luanda</div>
+                                    <div class="pp-store-sub">Levantamento grátis na Loja 1, Luanda, em 2 horas</div>
                                 </div>
                                 <i class="fas fa-arrow-right"></i>
                             </a>
@@ -1117,7 +1117,7 @@
                             <div class="pp-fact"><i class="fas fa-boxes"></i><div><%= inStock ? (product.trackStock && product.stock != null ? product.stock + (product.stock === 1 ? ' unidade' : ' unidades') : 'Disponível') : 'Esgotado' %><% if (inStock) { %><small>em stock</small><% } %></div></div>
                             <div class="pp-fact"><i class="fas fa-shield-alt"></i><div>Com garantia</div></div>
                             <div class="pp-fact"><i class="fas fa-receipt"></i><div>IVA incluído</div></div>
-                            <div class="pp-fact"><i class="fas fa-store"></i><div>Levantamento grátis</div></div>
+                            <div class="pp-fact"><i class="fas fa-store"></i><div>Levantamento grátis<small>pronto em 2 horas</small></div></div>
                             <div class="pp-fact"><i class="fas fa-truck"></i><div><%= portesGratis ? 'Portes grátis' : 'Entrega em todo o país' %></div></div>
                             <div class="pp-fact"><i class="far fa-credit-card"></i><div>Multicaixa e transferência</div></div>
                             <div class="pp-fact"><i class="fas fa-headset"></i><div>Apoio técnico</div></div>
@@ -1243,7 +1243,7 @@
                                 </div>
                             </details>
                             <details class="pp-acc" id="ppAccLojas">
-                                <summary id="stockAccordionToggle"><i class="fas fa-store"></i><div><strong>Disponibilidade nas lojas</strong><span>Levantamento grátis, em cerca de 15 minutos</span></div><i class="fas fa-chevron-down pp-acc-arrow"></i></summary>
+                                <summary id="stockAccordionToggle"><i class="fas fa-store"></i><div><strong>Disponibilidade nas lojas</strong><span>Levantamento grátis, pronto em 2 horas</span></div><i class="fas fa-chevron-down pp-acc-arrow"></i></summary>
                                 <div class="pp-acc-body" id="storeStockBody">
                                     <div id="storeStockLoading" class="text-muted font-size-13">A carregar disponibilidade...</div>
                                     <div id="storeStockList" style="display:none"></div>
@@ -1269,7 +1269,7 @@
                             <% } %>
                             <div class="pp-row"><span>IVA <i class="far fa-question-circle" title="O preço já inclui IVA (14%)"></i></span><span>Incluído</span></div>
                             <div class="pp-row"><span>Portes <i class="far fa-question-circle" title="<%= limitePortes ? 'Grátis a partir de ' + fmtKz(limitePortes) : 'Confirmados após a encomenda' %>"></i></span><span><%= portesGratis ? 'Grátis' : (limitePortes ? 'No checkout' : 'A confirmar') %></span></div>
-                            <div class="pp-row"><span>Levantamento</span><span>Grátis</span></div>
+                            <div class="pp-row"><span>Levantamento</span><span>Grátis, em 2 horas</span></div>
                             <div class="pp-qty-line">
                                 <span>Quantidade</span>
                                 <div class="ncr-qty" id="qtyWidget">
@@ -2115,7 +2115,7 @@
         <div id="modalDisponibilidadeLoja" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.5);align-items:center;justify-content:center;padding:16px">
             <div style="background:#fff;border-radius:8px;width:100%;max-width:520px;max-height:90vh;overflow-y:auto;position:relative">
                 <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid #eee">
-                    <span style="font-size:16px;font-weight:700">Levanta na loja em 15 minutos</span>
+                    <span style="font-size:16px;font-weight:700">Levanta na loja em 2 horas</span>
                     <button onclick="fecharModal('modalDisponibilidadeLoja')" style="background:none;border:none;font-size:14px;font-weight:600;cursor:pointer;color:#444;display:flex;align-items:center;gap:6px">FECHAR &times;</button>
                 </div>
                 <div style="padding:20px">
