@@ -14,6 +14,8 @@ type SliderItem = {
   ctaText: string;
   ctaLink: string;
   image: string;
+  /** versão para telemóvel (opcional), 1080 x 720 */
+  imageMobile?: string;
   order: number;
   active: boolean;
 };
@@ -188,7 +190,7 @@ export default function ConteudoPage() {
       order: Number(sliderForm.order) || 1,
     };
     setSliders((prev) => [...prev, next].sort((a, b) => a.order - b.order));
-    setSliderForm({ title: "", subtitle: "", ctaText: "", ctaLink: "", image: "", order: 1, active: true });
+    setSliderForm({ title: "", subtitle: "", ctaText: "", ctaLink: "", image: "", imageMobile: "", order: 1, active: true });
   }
 
   function toggleSlider(id: string) {
@@ -290,7 +292,8 @@ export default function ConteudoPage() {
             <Field label="Subtítulo" value={sliderForm.subtitle} onChange={(value) => setSliderForm((prev) => ({ ...prev, subtitle: value }))} />
             <Field label="Texto do botão" value={sliderForm.ctaText} onChange={(value) => setSliderForm((prev) => ({ ...prev, ctaText: value }))} />
             <Field label="Link do botão" value={sliderForm.ctaLink} onChange={(value) => setSliderForm((prev) => ({ ...prev, ctaLink: value }))} />
-            <Field label="URL da imagem" value={sliderForm.image} onChange={(value) => setSliderForm((prev) => ({ ...prev, image: value }))} />
+            <Field label="URL da imagem (computador, 1920 x 600)" value={sliderForm.image} onChange={(value) => setSliderForm((prev) => ({ ...prev, image: value }))} />
+            <Field label="URL da imagem para telemóvel (opcional, 1080 x 720)" value={sliderForm.imageMobile || ""} onChange={(value) => setSliderForm((prev) => ({ ...prev, imageMobile: value }))} />
             <Field
               type="number"
               label="Ordem"

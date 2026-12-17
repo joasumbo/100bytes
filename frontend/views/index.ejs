@@ -349,12 +349,15 @@
             .hh-cards .hh-card { height:190px; }
             /* Hero colado à barra do topo, de ponta a ponta, sem cantos arredondados e um pouco mais baixo */
             .hh { margin-top:0; margin-bottom:28px; padding:0; row-gap:16px; }
-            .hh-slider { border-radius:0; aspect-ratio:1893 / 590; }
+            /* Banners do hero: 1920 x 600 (computador) e, opcional, 1080 x 720 (telemóvel) */
+            .hh-slider { border-radius:0; aspect-ratio:1920 / 600; }
+            .hh-slide picture { display:block; width:100%; height:100%; }
             .hh-cards { padding:0 24px; }
             @media (max-width: 991.98px) {
                 .hh { margin-top:0; padding:0; }
                 /* no telemóvel o banner mantém a proporção original (sem cortes) */
-                .hh-slider { border-radius:0; aspect-ratio:1893 / 650; }
+                .hh-slider { border-radius:0; aspect-ratio:1920 / 600; }
+                .hh-slider.hh-movel { aspect-ratio:1080 / 720; }
                 .hh-cards { padding:0 15px; }
                 /* as linhas do Bootstrap têm margem de -15px: o contentor precisa de 15px para não passar da largura do ecrã */
                 #content .container { padding-left:15px; padding-right:15px; }
@@ -418,13 +421,16 @@
             %>
             <h1 class="sr-only">100 bytes, loja de informática em Luanda: computadores, redes, câmaras de segurança e acessórios</h1>
             <section class="hh hh-solo" aria-label="Destaques">
-                <div class="hh-slider" id="hhSlider" aria-roledescription="carrossel">
+                <div class="hh-slider<%= slides.every(function (s) { return s.imageMobile; }) ? ' hh-movel' : '' %>" id="hhSlider" aria-roledescription="carrossel">
                     <div class="hh-track" id="hhTrack">
                         <% slides.forEach(function (slide, i) { var link = slide.ctaLink || slide.link; %>
                         <div class="hh-slide" role="group" aria-label="<%= i + 1 %> de <%= slides.length %>" data-i="<%= i %>">
                             <% if (link) { %><a href="<%= link %>" class="hh-link" data-slide="<%= i + 1 %>"><% } %>
-                            <img src="<%= slide.image %>" alt="<%= slide.title || ('Destaque ' + (i + 1)) %>" width="1893" height="650"
-                                <%- i === 0 ? 'fetchpriority="high"' : 'loading="lazy"' %> decoding="async">
+                            <picture>
+                                <% if (slide.imageMobile) { %><source media="(max-width: 767.98px)" srcset="<%= slide.imageMobile %>"><% } %>
+                                <img src="<%= slide.image %>" alt="<%= slide.title || ('Destaque ' + (i + 1)) %>" width="1920" height="600"
+                                    <%- i === 0 ? 'fetchpriority="high"' : 'loading="lazy"' %> decoding="async">
+                            </picture>
                             <% if (link) { %></a><% } %>
                         </div>
                         <% }) %>
